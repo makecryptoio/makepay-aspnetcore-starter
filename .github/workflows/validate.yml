@@ -1,0 +1,30 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dotnet: ["8.0.x"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ matrix.dotnet }}
+      - run: dotnet restore tests/MakePay.AspNetCore.Starter.Tests
+      - run: dotnet build tests/MakePay.AspNetCore.Starter.Tests --configuration Release --no-restore
+      - run: dotnet test tests/MakePay.AspNetCore.Starter.Tests --configuration Release --no-build --verbosity normal
+      - run: dotnet publish src/MakePay.AspNetCore.Starter --configuration Release --no-build --output artifacts/app
